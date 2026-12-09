@@ -346,6 +346,7 @@ extern "C" {
 #if __has_warning("-Watimport-in-framework-header")
 #pragma clang diagnostic ignored "-Watimport-in-framework-header"
 #endif
+@import UIKit;
 #endif
 
 #endif // defined(__OBJC__)
@@ -367,6 +368,26 @@ extern "C" {
 #endif
 
 #if defined(__OBJC__)
+
+@class NSCoder;
+@class NSString;
+@class NSBundle;
+/// Blocks screenshots and screen recording of its content where iOS allows it (SEC-5): the content is
+/// hosted in the canvas of a secure text field, which the system leaves out of captures. On iOS
+/// versions where that canvas is unavailable, or when [secure] is false (the partner allows screen
+/// capture), the content is shown normally.
+/// The field itself takes no touches (it must never start editing), and UIKit does not hit-test into a
+/// view whose interaction is off, so the container forwards hit-testing to the content and lists the
+/// content as its accessibility elements. Without both, a finger and VoiceOver would reach neither the
+/// shutter nor the confirmation buttons (R1-01).
+/// Hosts another view controller’s screen in the secure canvas (SEC-5), for screens an add-on presents itself, such
+/// as the native liveness view. With [secure] false (the partner allows screen capture) the screen is shown normally.
+SWIFT_CLASS("_TtC12VerifyIQeKYC28EKYCSecureHostViewController")
+@interface EKYCSecureHostViewController : UIViewController
+- (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)coder SWIFT_UNAVAILABLE;
+- (void)loadView;
+- (nonnull instancetype)initWithNibName:(NSString * _Nullable)nibNameOrNil bundle:(NSBundle * _Nullable)nibBundleOrNil SWIFT_UNAVAILABLE;
+@end
 
 #endif // defined(__OBJC__)
 #if __has_attribute(external_source_symbol)
@@ -724,6 +745,7 @@ extern "C" {
 #if __has_warning("-Watimport-in-framework-header")
 #pragma clang diagnostic ignored "-Watimport-in-framework-header"
 #endif
+@import UIKit;
 #endif
 
 #endif // defined(__OBJC__)
@@ -745,6 +767,26 @@ extern "C" {
 #endif
 
 #if defined(__OBJC__)
+
+@class NSCoder;
+@class NSString;
+@class NSBundle;
+/// Blocks screenshots and screen recording of its content where iOS allows it (SEC-5): the content is
+/// hosted in the canvas of a secure text field, which the system leaves out of captures. On iOS
+/// versions where that canvas is unavailable, or when [secure] is false (the partner allows screen
+/// capture), the content is shown normally.
+/// The field itself takes no touches (it must never start editing), and UIKit does not hit-test into a
+/// view whose interaction is off, so the container forwards hit-testing to the content and lists the
+/// content as its accessibility elements. Without both, a finger and VoiceOver would reach neither the
+/// shutter nor the confirmation buttons (R1-01).
+/// Hosts another view controller’s screen in the secure canvas (SEC-5), for screens an add-on presents itself, such
+/// as the native liveness view. With [secure] false (the partner allows screen capture) the screen is shown normally.
+SWIFT_CLASS("_TtC12VerifyIQeKYC28EKYCSecureHostViewController")
+@interface EKYCSecureHostViewController : UIViewController
+- (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)coder SWIFT_UNAVAILABLE;
+- (void)loadView;
+- (nonnull instancetype)initWithNibName:(NSString * _Nullable)nibNameOrNil bundle:(NSBundle * _Nullable)nibBundleOrNil SWIFT_UNAVAILABLE;
+@end
 
 #endif // defined(__OBJC__)
 #if __has_attribute(external_source_symbol)

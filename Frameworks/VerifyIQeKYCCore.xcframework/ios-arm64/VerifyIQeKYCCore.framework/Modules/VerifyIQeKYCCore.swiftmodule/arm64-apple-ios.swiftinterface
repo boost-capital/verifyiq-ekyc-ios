@@ -34,7 +34,8 @@ final public class EKYCStaticAttestationProvider : VerifyIQeKYCCore.EKYCAttestat
 }
 public struct EKYCCapturedImage : Swift.Equatable {
   public let jpegData: Foundation.Data
-  public init(jpegData: Foundation.Data)
+  public let capture: VerifyIQeKYCCore.EKYCCaptureInfo?
+  public init(jpegData: Foundation.Data, capture: VerifyIQeKYCCore.EKYCCaptureInfo? = nil)
   public static func == (a: VerifyIQeKYCCore.EKYCCapturedImage, b: VerifyIQeKYCCore.EKYCCapturedImage) -> Swift.Bool
 }
 public enum EKYCCaptureKind : Swift.Equatable {
@@ -50,7 +51,10 @@ public struct EKYCCaptureRequest : Swift.Equatable {
   public let liveGate: VerifyIQeKYCCore.EKYCLiveGateConfig
   public let qualityGate: VerifyIQeKYCCore.EKYCQualityGateConfig
   public let specificQualityMessages: Swift.Bool
-  public init(kind: VerifyIQeKYCCore.EKYCCaptureKind, attempt: Swift.Int, maxLongEdgePx: Swift.Int, jpegQuality: Swift.Double, liveGate: VerifyIQeKYCCore.EKYCLiveGateConfig = .default, qualityGate: VerifyIQeKYCCore.EKYCQualityGateConfig = .default, specificQualityMessages: Swift.Bool = false)
+  public let autoCapture: VerifyIQeKYCCore.EKYCAutoCaptureConfig
+  public let liveTips: Swift.Bool
+  public let observer: VerifyIQeKYCCore.EKYCCaptureObserver?
+  public init(kind: VerifyIQeKYCCore.EKYCCaptureKind, attempt: Swift.Int, maxLongEdgePx: Swift.Int, jpegQuality: Swift.Double, liveGate: VerifyIQeKYCCore.EKYCLiveGateConfig = .default, qualityGate: VerifyIQeKYCCore.EKYCQualityGateConfig = .default, specificQualityMessages: Swift.Bool = false, autoCapture: VerifyIQeKYCCore.EKYCAutoCaptureConfig = .off, liveTips: Swift.Bool = false, observer: VerifyIQeKYCCore.EKYCCaptureObserver? = nil)
   public static func == (a: VerifyIQeKYCCore.EKYCCaptureRequest, b: VerifyIQeKYCCore.EKYCCaptureRequest) -> Swift.Bool
 }
 public enum EKYCCaptureResult : Swift.Equatable {
@@ -67,9 +71,61 @@ final public class EKYCFixtureCaptureSource : VerifyIQeKYCCore.EKYCCaptureSource
   final public var requests: [VerifyIQeKYCCore.EKYCCaptureRequest] {
     get
   }
-  public init(documents: [VerifyIQeKYCCore.EKYCDocumentSide : [Foundation.Data]], selfies: [Foundation.Data], queue: Dispatch.DispatchQueue = .main)
+  public init(documents: [VerifyIQeKYCCore.EKYCDocumentSide : [Foundation.Data]], selfies: [Foundation.Data], queue: Dispatch.DispatchQueue = .main, documentCapture: VerifyIQeKYCCore.EKYCCaptureInfo? = nil, announcesManualButton: Swift.Bool = false)
   final public func capture(_ request: VerifyIQeKYCCore.EKYCCaptureRequest, completion: @escaping (VerifyIQeKYCCore.EKYCCaptureResult) -> Swift.Void)
   @objc deinit
+}
+public struct EKYCAutoCaptureConfig : Swift.Codable, Swift.Equatable {
+  public let enabled: Swift.Bool
+  public let stableFrames: Swift.Int
+  public let manualFallbackSeconds: Swift.Int
+  public init(enabled: Swift.Bool = false, stableFrames: Swift.Int = 4, manualFallbackSeconds: Swift.Int = 10)
+  public static let off: VerifyIQeKYCCore.EKYCAutoCaptureConfig
+  public init(from decoder: any Swift.Decoder) throws
+  public static func == (a: VerifyIQeKYCCore.EKYCAutoCaptureConfig, b: VerifyIQeKYCCore.EKYCAutoCaptureConfig) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+}
+public enum EKYCCaptureMode : Swift.String, Swift.Equatable {
+  case auto
+  case manual
+  public init?(rawValue: Swift.String)
+  public typealias RawValue = Swift.String
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public struct EKYCCaptureInfo : Swift.Equatable {
+  public let mode: VerifyIQeKYCCore.EKYCCaptureMode
+  public let elapsedMs: Swift.Int
+  public init(mode: VerifyIQeKYCCore.EKYCCaptureMode, elapsedMs: Swift.Int)
+  public static func == (a: VerifyIQeKYCCore.EKYCCaptureInfo, b: VerifyIQeKYCCore.EKYCCaptureInfo) -> Swift.Bool
+}
+final public class EKYCCaptureObserver : Swift.Equatable {
+  final public var manualButtonShown: (() -> Swift.Void)?
+  public init(manualButtonShown: (() -> Swift.Void)? = nil)
+  public static func == (lhs: VerifyIQeKYCCore.EKYCCaptureObserver, rhs: VerifyIQeKYCCore.EKYCCaptureObserver) -> Swift.Bool
+  @objc deinit
+}
+public struct EKYCCaptureAssist : Swift.Equatable {
+  public static let fallbackSecondsRange: Swift.ClosedRange<Swift.Int>
+  public let auto: VerifyIQeKYCCore.EKYCAutoCaptureConfig
+  public let liveTips: Swift.Bool
+  public let liveGateEnabled: Swift.Bool
+  public init(auto: VerifyIQeKYCCore.EKYCAutoCaptureConfig, liveTips: Swift.Bool, liveGateEnabled: Swift.Bool = true)
+  public var autoCapture: Swift.Bool {
+    get
+  }
+  public var fallbackDelay: Foundation.TimeInterval {
+    get
+  }
+  public func gateConfig(_ base: VerifyIQeKYCCore.EKYCLiveGateConfig) -> VerifyIQeKYCCore.EKYCLiveGateConfig
+  public func shouldAutoCapture(_ result: VerifyIQeKYCCore.EKYCLiveFrameResult) -> Swift.Bool
+  public func fallbackDue(elapsed: Foundation.TimeInterval) -> Swift.Bool
+  public func hintKey(issue: VerifyIQeKYCCore.EKYCLiveIssue?, gateOk: Swift.Bool, fallbackShown: Swift.Bool) -> Swift.String?
+  public var tapKey: Swift.String? {
+    get
+  }
+  public static func == (a: VerifyIQeKYCCore.EKYCCaptureAssist, b: VerifyIQeKYCCore.EKYCCaptureAssist) -> Swift.Bool
 }
 public enum EKYCDocumentType : Swift.String, Swift.Codable, Swift.CaseIterable, Swift.Equatable {
   case khmNationalId
@@ -392,6 +448,7 @@ public enum EKYCEventName : Swift.String, Swift.Equatable, Swift.CaseIterable {
   case documentTypeSelected
   case captureShown
   case shutter
+  case manualButtonShown
   case captureBlocked
   case documentUploaded
   case qualityRetry
@@ -445,6 +502,9 @@ final public class EKYCFlowEngine {
     get
   }
   final public var strings: VerifyIQeKYCCore.EKYCStrings {
+    get
+  }
+  final public var allowsScreenCapture: Swift.Bool {
     get
   }
   final public var stage: VerifyIQeKYCCore.EKYCStage {
@@ -831,7 +891,8 @@ public struct EKYCLivenessStart : Swift.Equatable {
   public let provider: Swift.String
   public let region: Swift.String?
   public let credentials: VerifyIQeKYCCore.EKYCLivenessCredentials?
-  public init(attemptId: Foundation.UUID, livenessSessionId: Swift.String, provider: Swift.String, region: Swift.String?, credentials: VerifyIQeKYCCore.EKYCLivenessCredentials?)
+  public let allowsScreenCapture: Swift.Bool
+  public init(attemptId: Foundation.UUID, livenessSessionId: Swift.String, provider: Swift.String, region: Swift.String?, credentials: VerifyIQeKYCCore.EKYCLivenessCredentials?, allowsScreenCapture: Swift.Bool = false)
   public var isSimulated: Swift.Bool {
     get
   }
@@ -1032,6 +1093,8 @@ public protocol EKYCTransport : AnyObject {
   final public func send(_ request: Foundation.URLRequest, completion: @escaping (Swift.Result<VerifyIQeKYCCore.EKYCHTTPResponse, VerifyIQeKYCCore.EKYCTransportError>) -> Swift.Void)
   @objc final public func urlSession(_ session: Foundation.URLSession, task: Foundation.URLSessionTask, didReceive challenge: Foundation.URLAuthenticationChallenge, completionHandler: @escaping (Foundation.URLSession.AuthChallengeDisposition, Foundation.URLCredential?) -> Swift.Void)
 }
+extension VerifyIQeKYCCore.EKYCCaptureMode : Swift.Hashable {}
+extension VerifyIQeKYCCore.EKYCCaptureMode : Swift.RawRepresentable {}
 extension VerifyIQeKYCCore.EKYCDocumentType : Swift.Hashable {}
 extension VerifyIQeKYCCore.EKYCDocumentType : Swift.RawRepresentable {}
 extension VerifyIQeKYCCore.EKYCDocumentSide : Swift.Hashable {}
