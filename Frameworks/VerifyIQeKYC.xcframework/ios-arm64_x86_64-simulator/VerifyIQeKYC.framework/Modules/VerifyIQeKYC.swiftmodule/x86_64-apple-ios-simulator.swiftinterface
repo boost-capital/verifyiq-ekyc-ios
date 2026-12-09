@@ -11,6 +11,11 @@ import UIKit
 import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
+@objc @_hasMissingDesignatedInitializers @_Concurrency.MainActor @preconcurrency final public class EKYCSecureHostViewController : UIKit.UIViewController {
+  @_Concurrency.MainActor @preconcurrency public init(hosting hosted: UIKit.UIViewController, secure: Swift.Bool = true)
+  @_Concurrency.MainActor @preconcurrency @objc override final public func loadView()
+  @objc deinit
+}
 public protocol EKYCPresentingLivenessRunner : VerifyIQeKYCCore.EKYCLivenessRunner {
   var presentingViewController: UIKit.UIViewController? { get set }
 }
